@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Programming Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body class="bg-slate-500 font-sans antialiased min-h-screen flex flex-col">
+    
+    <!-- Navigation Bar -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
+            <div class="font-bold text-xl text-slate-700">
+                PreTest
+            </div>
+            <nav class="flex gap-4 sm:gap-6">
+                <a class="text-slate-600 hover:text-blue-600 font-semibold text-sm sm:text-base" asp-controller="Home" asp-action="Register">
+                    Q1: Register Form
+                </a>
+                <a class="text-slate-600 hover:text-blue-600 font-semibold text-sm sm:text-base" asp-controller="Home" asp-action="Index">
+                    Q2: Prime Checker
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main role="main" class="flex-grow flex items-center justify-center p-4">
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

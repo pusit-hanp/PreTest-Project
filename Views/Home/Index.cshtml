@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Prime Number Checker";
+}
+
+<div class="max-w-2xl mx-auto w-full my-8">
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-xl font-bold text-center mb-6 text-gray-800">Prime Number Checker (API)</h3>
+        
+        <form id="primeForm" onsubmit="checkPrime(event)">
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="numberInput" 
+                       class="border border-gray-300 rounded p-2 flex-grow focus:outline-none focus:border-blue-500" 
+                       placeholder="Enter a number here..." required autocomplete="off" />
+                
+                <button class="bg-blue-600 hover:bg-blue-700 text-white rounded p-2 px-6 font-bold" 
+                        type="submit">
+                    Check Prime
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <h4 class="mt-8 mb-4 text-lg font-bold text-white">Checking History</h4>
+    <ul id="resultList" class="space-y-2">
+    </ul>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            loadHistory();
+        });
+
+        async function checkPrime(event) {
+            event.preventDefault(); 
+            const inputField = document.getElementById('numberInput');
+            const rawValue = inputField.value.trim(); 
+            
+            if (!rawValue) return;
+
+            try {
+                const response = await fetch(`/api/prime/check/${rawValue}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert("Alert: " + data.error); 
+                    return; 
+                }
+
+                const record = {
+                    number: data.number,
+                    isPrime: data.isPrime,
+                    id: Date.now() 
+                };
+
+                let history = JSON.parse(localStorage.getItem('primeHistory')) || [];
+                history.unshift(record); 
+                localStorage.setItem('primeHistory', JSON.stringify(history));
+
+                inputField.value = '';
+                loadHistory();
+
+            } catch (error) {
+                alert("System Error: Unable to connect to the server.");
+                console.error(error);
+            }
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('primeHistory')) || [];
+            const listElement = document.getElementById('resultList');
+            listElement.innerHTML = '';
+
+            history.forEach(item => {
+                const li = document.createElement('li');
+                const baseClasses = "flex justify-between items-center p-3 border rounded shadow-sm bg-white";
+
+                if (item.isPrime) {
+                    li.className = `${baseClasses} border-l-4 border-l-green-500`;
+                    li.innerHTML = `
+                        <span class="text-gray-800">Number <strong class="font-bold">${item.number}</strong></span> 
+                        <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-bold">Is Prime</span>
+                    `;
+                } else {
+                    li.className = `${baseClasses} border-l-4 border-l-red-500`;
+                    li.innerHTML = `
+                        <span class="text-gray-800">Number <strong class="font-bold">${item.number}</strong></span> 
+                        <span class="bg-red-100 text-red-700 text-xs px-3 py-1 rounded-full font-bold">Not Prime</span>
+                    `;
+                }
+                listElement.appendChild(li);
+            });
+        }
+    </script>
+}
